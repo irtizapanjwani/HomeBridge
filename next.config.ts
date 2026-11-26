@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   experimental: {
+    agentUpgrade: "security",
     // Keep pages the browser has just shown for 30 seconds, so going back to a member-area tab is
     // instant. Saving anything (a reply, a vote, contact details) refreshes the page as before.
     staleTimes: { dynamic: 30 },
