@@ -6,6 +6,8 @@ export const CONTACT = {
   phoneIntl: "+234 810 583 2602",
   phoneHref: "tel:+2348105832602",
   whatsapp: "https://wa.me/2348105832602",
+  /** Members' WhatsApp group, sent in the welcome email (C). */
+  whatsappGroup: "https://chat.whatsapp.com/BcBSx4iq9hdAgbBB3t3dI3",
   address: ["4 Eregbowa Street, off Trinity Road,", "Ugbor Quarters, Benin City, Edo State, Nigeria"],
 };
 
@@ -76,7 +78,7 @@ export const FOUR_PARTS = [
 
 export const MEMBER_TYPES = [
   { name: "Home member", tag: "Nigeria", who: "Living in Nigeria", fee: "₦10,000", feeNote: "to join, once", perk: "Shares from ₦5,000 a month", theme: "forest" },
-  { name: "Diaspora member", tag: "Abroad", who: "Africans living abroad", fee: "£10", feeNote: "or $ / € equivalent to join, once", perk: "Shares from £25 a month", theme: "paper" },
+  { name: "Diaspora member", tag: "Abroad", who: "Africans living abroad", fee: "£10", feeNote: "or $ / € equivalent to join, once", perk: "Shares from £25 or $30 a month", theme: "paper" },
   { name: "Founding member", tag: "Founder", who: "Anyone joining in the first 12 months", fee: "£1,000+", feeNote: "or ₦2m+ founding block, plus the joining fee", perk: "First 12 months only", theme: "gold" },
   { name: "Professional member", tag: "Pro", who: "Doctors, accountants, engineers, lawyers and others", fee: "Up to ½", feeNote: "of your shares paid in volunteered skills hours", perk: "Your expertise counts", theme: "clay" },
   { name: "Group member", tag: "Group", who: "Hometown unions, churches, mosques, businesses", fee: "One vote", feeNote: "through one named representative", perk: "Same joining fee", theme: "ink" },

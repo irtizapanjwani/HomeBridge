@@ -29,7 +29,8 @@ const FEE_FIELDS: FieldDef[] = [
 const RULE_FIELDS: FieldDef[] = [
   { key: "sharePrice", label: "Share price (11.1)", kind: "rule", get: (s) => s.sharePrice, show: (v) => naira(Number(v)), numeric: { min: 1, max: 1_000_000, int: true } },
   { key: "minMonthlyNgn", label: "Minimum monthly — home (11.2)", kind: "rule", get: (s) => s.minMonthlyNgn, show: (v) => naira(Number(v)), numeric: { min: 0, max: 10_000_000, int: true } },
-  { key: "minMonthlyGbp", label: "Minimum monthly — diaspora (11.2)", kind: "rule", get: (s) => s.minMonthlyGbp, show: (v) => `£${v}`, numeric: { min: 0, max: 100_000 } },
+  { key: "minMonthlyGbp", label: "Minimum monthly — diaspora, pounds (11.2)", kind: "rule", get: (s) => s.minMonthlyGbp, show: (v) => `£${v}`, numeric: { min: 0, max: 100_000 } },
+  { key: "minMonthlyUsd", label: "Minimum monthly — diaspora, dollars (11.2)", kind: "rule", get: (s) => s.minMonthlyUsd, show: (v) => `$${v}`, numeric: { min: 0, max: 100_000 } },
   { key: "foundingBlockNgn", label: "Founding block — naira (5.4)", kind: "rule", get: (s) => s.foundingBlockNgn, show: (v) => naira(Number(v)), numeric: { min: 0, max: 1_000_000_000, int: true } },
   { key: "foundingBlockGbp", label: "Founding block — pounds (5.4)", kind: "rule", get: (s) => s.foundingBlockGbp, show: (v) => `£${Number(v).toLocaleString("en-GB")}`, numeric: { min: 0, max: 1_000_000 } },
   { key: "capPct", label: "Maximum holding (11.3)", kind: "rule", get: (s) => s.capPct, show: (v) => `${v}% of share capital`, numeric: { min: 1, max: 100 } },

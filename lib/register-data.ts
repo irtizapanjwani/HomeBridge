@@ -40,7 +40,7 @@ export const MEMBERSHIP_TYPES = [
     value: "diaspora",
     label: "Diaspora member",
     sub: "Living abroad",
-    more: `For people who live outside Nigeria. Monthly shares from £${MIN_MONTHLY.gbp}.`,
+    more: `For people who live outside Nigeria. Monthly shares from £${MIN_MONTHLY.gbp} or $${MIN_MONTHLY.usd}.`,
   },
   {
     value: "founding",
@@ -211,8 +211,8 @@ export function feeFor(d: Pick<Draft, "country">): { fee: string; note: string |
 }
 
 export function monthlyFor(d: Pick<Draft, "country">): string {
-  if (!d.country) return `£${MIN_MONTHLY.gbp} / ₦${MIN_MONTHLY.ngn.toLocaleString("en-GB")}`;
-  return livesInNigeria(d) ? `₦${MIN_MONTHLY.ngn.toLocaleString("en-GB")}` : `£${MIN_MONTHLY.gbp}`;
+  if (!d.country) return `£${MIN_MONTHLY.gbp} / $${MIN_MONTHLY.usd} / ₦${MIN_MONTHLY.ngn.toLocaleString("en-GB")}`;
+  return livesInNigeria(d) ? `₦${MIN_MONTHLY.ngn.toLocaleString("en-GB")}` : `£${MIN_MONTHLY.gbp} or $${MIN_MONTHLY.usd}`;
 }
 
 export const typeLabel = (v: string) => MEMBERSHIP_TYPES.find((t) => t.value === v)?.label ?? "";

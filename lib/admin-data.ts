@@ -739,6 +739,7 @@ export type SettingsState = {
   sharePrice: number;
   minMonthlyNgn: number;
   minMonthlyGbp: number;
+  minMonthlyUsd: number;
   foundingBlockNgn: number;
   foundingBlockGbp: number;
   capPct: number;
@@ -757,6 +758,7 @@ export const INITIAL_SETTINGS: SettingsState = {
   sharePrice: SHARE_PRICE_NGN,
   minMonthlyNgn: MIN_MONTHLY.ngn,
   minMonthlyGbp: MIN_MONTHLY.gbp,
+  minMonthlyUsd: MIN_MONTHLY.usd,
   foundingBlockNgn: FOUNDING_BLOCK.ngn,
   foundingBlockGbp: FOUNDING_BLOCK.gbp,
   capPct: MAX_HOLDING_SHARE * 100,

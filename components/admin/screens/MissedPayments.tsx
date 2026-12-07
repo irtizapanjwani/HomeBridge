@@ -121,7 +121,7 @@ export function MissedPaymentsCard() {
         Who hasn&rsquo;t paid
       </CardTitle>
       <p className="m-0 text-[14px] text-body">
-        Members who haven&rsquo;t paid at least the monthly minimum (₦5,000 or £25) for the month you pick. A member drops off this list as
+        Members who haven&rsquo;t paid at least the monthly minimum (₦5,000, £25 or $30) for the month you pick. A member drops off this list as
         soon as their payment is recorded.
       </p>
 

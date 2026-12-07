@@ -20,7 +20,7 @@ export const JOINING_FEE = {
 } as const;
 
 export const SHARE_PRICE_NGN = 1_000; // bye-law 11.1
-export const MIN_MONTHLY = { ngn: 5_000, gbp: 25 }; // bye-law 11.2 (setting)
+export const MIN_MONTHLY = { ngn: 5_000, gbp: 25, usd: 30 }; // bye-law 11.2 (setting); USD minimum confirmed by the client 26 Nov 2026
 export const FOUNDING_BLOCK = { ngn: 2_000_000, gbp: 1_000 }; // bye-law 5.4 (setting)
 export const MAX_HOLDING_SHARE = 0.2; // bye-law 11.3
 export const MAX_PROXIES = 5; // bye-law 16.4

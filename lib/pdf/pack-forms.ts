@@ -56,7 +56,7 @@ export const returnByDate = (admittedAt: Date) =>
   DATE.format(new Date(admittedAt.getTime() + FORMS_RETURN_DAYS * 86_400_000));
 
 const naira = (n: number) => `₦${n.toLocaleString("en-GB")}`;
-const minimumFor = (m: PackMember) => (m.home ? naira(MIN_MONTHLY.ngn) : `£${MIN_MONTHLY.gbp}`);
+const minimumFor = (m: PackMember) => (m.home ? naira(MIN_MONTHLY.ngn) : `£${MIN_MONTHLY.gbp} or $${MIN_MONTHLY.usd}`);
 
 /** The template writes "[Home / Diaspora] member"; founding and other types keep their residence. */
 const residence = (m: PackMember) => (m.home ? "Home" : "Diaspora");
@@ -87,7 +87,7 @@ export async function buildPaymentGuide(m: PackMember): Promise<Uint8Array> {
     ["Category", "Minimum per month", "Founding block (optional)"],
     [
       ["Home member (Nigeria)", naira(MIN_MONTHLY.ngn), naira(FOUNDING_BLOCK.ngn)],
-      ["Diaspora member", `£${MIN_MONTHLY.gbp} (or USD equivalent)`, `£${FOUNDING_BLOCK.gbp.toLocaleString("en-GB")}`],
+      ["Diaspora member", `£${MIN_MONTHLY.gbp} or $${MIN_MONTHLY.usd}`, `£${FOUNDING_BLOCK.gbp.toLocaleString("en-GB")}`],
     ],
     [0.4, 0.3, 0.3],
   );

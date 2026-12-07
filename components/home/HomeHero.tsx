@@ -11,7 +11,7 @@ const STEPS = [
   },
   {
     title: "Buy shares at your own pace",
-    text: "₦1,000 a share for everyone. From ₦5,000 or £25 a month.",
+    text: "₦1,000 a share for everyone. From ₦5,000, £25 or $30 a month.",
   },
 ];
 
@@ -95,7 +95,7 @@ function MobileHero() {
         <dl className="m-0 mt-2 rounded-[20px] bg-paper px-5 py-1">
           {[
             ["Join", "once, after approval", "£10 · ₦10,000"],
-            ["Shares", "monthly, from", "£25 · ₦5,000"],
+            ["Shares", "monthly, from", "£25 · $30 · ₦5,000"],
           ].map(([t, sub, v], i) => (
             <div
               key={t}

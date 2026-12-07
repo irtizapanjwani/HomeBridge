@@ -418,6 +418,7 @@ HomeBridge is owned by its members and run on the principle of one member, one v
 2. Sign and return the attached Member Declaration and Nominee Forms by **{{ReturnBy}}**.
 3. Set up your monthly contribution of at least **{{Minimum}}**, held as shares in your name, using the attached Contribution and Payment Guide.
 4. {{PortalStep}}
+5. Join the members' WhatsApp group for news and meeting updates: https://chat.whatsapp.com/BcBSx4iq9hdAgbBB3t3dI3
 
 {{BUTTON}}
 

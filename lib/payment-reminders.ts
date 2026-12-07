@@ -2,7 +2,7 @@
 // and alerts"; bye-law addendum A2, A6 and A7).
 //
 // A daily job (app/api/cron/payment-reminders) checks every admitted member against this month's
-// minimum contribution (₦5,000 or £25, lib/settings.ts) and sends, once each:
+// minimum contribution (₦5,000, £25 or $30, lib/settings.ts) and sends, once each:
 //
 //   day 1   Email G  "your contribution is due, pay by the 7th"
 //   day 5   Email H  friendly reminder

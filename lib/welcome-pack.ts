@@ -135,7 +135,7 @@ export async function sendWelcomePack(
   const home = member.country === "Nigeria";
   const minimum = home
     ? `₦${MIN_MONTHLY.ngn.toLocaleString("en-GB")}`
-    : `£${MIN_MONTHLY.gbp.toLocaleString("en-GB")}`;
+    : `£${MIN_MONTHLY.gbp.toLocaleString("en-GB")} or $${MIN_MONTHLY.usd.toLocaleString("en-GB")}`;
   const category = CATEGORY[member.memberType] ?? (home ? "Home" : "Diaspora");
   const firstName = member.firstName?.trim() || member.fullName.split(/\s+/)[0];
 

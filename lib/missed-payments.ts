@@ -1,7 +1,7 @@
 // Missed-payment flags (brief Phase 3: "flag missed months against the minimum; optional reminder
 // emails").
 //
-// Bye-law 11.2 sets a minimum monthly contribution (₦5,000 or £25, a setting). For a chosen month,
+// Bye-law 11.2 sets a minimum monthly contribution (₦5,000, £25 or $30, a setting). For a chosen month,
 // every admitted member is checked against what has been recorded for that month in the
 // contributions ledger. A member is counted from the month they were admitted. Nothing here changes
 // money: it only reads the ledger, and sends Email F when an officer asks.
@@ -41,17 +41,17 @@ export function monthsBetween(from: string, to: string): string[] {
 
 /** Nigeria-based members pay the naira minimum; everyone else the pound minimum (bye-law 11.2). */
 export const homeCurrency = (country: string): "NGN" | "GBP" => (country === "Nigeria" ? "NGN" : "GBP");
-export const minimumFor = (country: string) => (homeCurrency(country) === "NGN" ? money(MIN_MONTHLY.ngn, "NGN") : money(MIN_MONTHLY.gbp, "GBP"));
+export const minimumFor = (country: string) =>
+  homeCurrency(country) === "NGN" ? money(MIN_MONTHLY.ngn, "NGN") : `${money(MIN_MONTHLY.gbp, "GBP")} or ${money(MIN_MONTHLY.usd, "USD")}`;
 
 type Totals = Partial<Record<ContributionCurrency, number>>;
 
 /**
- * Whether a month's payments meet the minimum. A naira total of ₦5,000 or a pound total of £25
- * meets it whichever the member's usual currency. The Board has not set a dollar minimum yet, so
- * any dollar payment counts as meeting it until it does.
+ * Whether a month's payments meet the minimum. A naira total of ₦5,000, a pound total of £25 or a
+ * dollar total of $30 meets it whichever the member's usual currency.
  */
 export function meetsMinimum(t: Totals): boolean {
-  return (t.NGN ?? 0) >= MIN_MONTHLY.ngn || (t.GBP ?? 0) >= MIN_MONTHLY.gbp || (t.USD ?? 0) > 0;
+  return (t.NGN ?? 0) >= MIN_MONTHLY.ngn || (t.GBP ?? 0) >= MIN_MONTHLY.gbp || (t.USD ?? 0) >= MIN_MONTHLY.usd;
 }
 
 const describe = (t: Totals) =>
