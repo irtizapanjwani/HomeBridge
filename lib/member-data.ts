@@ -236,11 +236,11 @@ export const AMOUNT_CHIPS: Record<Currency, number[]> = {
 };
 
 /** Example conversion: whole shares at ₦1,000; the rest is held as unallocated credit. */
-export function illustrate(currency: Currency, amount: number) {
+export function illustrate(currency: Currency, amount: number, type: MemberType = MEMBER.type) {
   const naira = Math.round(amount * EXAMPLE_RATES[currency]);
   const shares = Math.floor(naira / SHARE_PRICE_NGN);
   const credit = naira - shares * SHARE_PRICE_NGN;
-  const min = monthlyMinimum();
+  const min = monthlyMinimum(type);
   const minNaira = min.amount * EXAMPLE_RATES[min.currency];
   return { naira, shares, credit, belowMinimum: amount > 0 && naira < minNaira, min };
 }

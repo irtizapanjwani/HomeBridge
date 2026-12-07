@@ -4,18 +4,11 @@ import { useId, useRef, useState } from "react";
 import { useToast } from "@/components/ui/Toast";
 import { CheckIcon, ClipboardIcon, ShieldIcon } from "@/components/ui/Icons";
 import { JOINING_FEE, SHARE_PRICE_NGN, SOCIETY_ACCOUNTS, type Currency } from "@/lib/settings";
-import {
-  AMOUNT_CHIPS,
-  CONTRIBUTIONS,
-  CURRENCY_SYMBOL,
-  JOINING_FEE_PAID,
-  MEMBER,
-  formatDayMonth,
-  formatMoney,
-  formatNaira,
-  illustrate,
-} from "@/lib/member-data";
-import { Card, SamplePill, btnPrimary } from "./bits";
+import { DOC_CONTENT_TYPES, DOC_MAX_BYTES } from "@/lib/document-types";
+import { AMOUNT_CHIPS, CURRENCY_SYMBOL, formatMoney, formatNaira, illustrate } from "@/lib/member-data";
+import type { AccountView } from "./Account";
+import type { ContributionsView } from "./Contributions";
+import { Card, btnPrimary } from "./bits";
 
 const CURRENCIES: { id: Currency; label: string }[] = [
   { id: "NGN", label: "₦ Naira" },
@@ -23,24 +16,37 @@ const CURRENCIES: { id: Currency; label: string }[] = [
   { id: "GBP", label: "£ Pound" },
 ];
 
-const MAX_BYTES = 5 * 1024 * 1024;
-const ACCEPT = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif", "application/pdf"];
+// Same limits the server checks (app/api/member/payment-proof), so the member hears about a problem before uploading.
+const MAX_BYTES = DOC_MAX_BYTES;
+const ACCEPT: readonly string[] = DOC_CONTENT_TYPES;
+
+const PROOF_LABEL = { pending: "Waiting for the Treasurer", approved: "Accepted", rejected: "Not accepted" } as const;
+const PROOF_TONE = { pending: "bg-butter text-gold-ink", approved: "bg-mist text-forest-800", rejected: "bg-[#fdf6f3] text-danger" } as const;
+
+type Props = {
+  memberNo: string;
+  homeCurrency: Currency;
+  thisMonth: string;
+  recent: ContributionsView["items"];
+  proofs: ContributionsView["proofs"];
+  fee: AccountView["payment"];
+};
 
 const chipBase =
   "inline-flex min-h-11 items-center justify-center rounded-full border px-5 text-[15px] font-semibold transition-colors";
 const chipOn = "border-forest-800 bg-forest-800 text-cream";
 const chipOff = "border-line-strong/60 bg-paper text-ink hover:border-forest-800";
 
-export function PayScreen() {
+export function PayScreen({ memberNo, homeCurrency, thisMonth, recent, proofs, fee }: Props) {
   const toast = useToast();
   const id = useId();
-  const [currency, setCurrency] = useState<Currency>(MEMBER.homeCurrency);
-  const [chip, setChip] = useState<number | "other">(AMOUNT_CHIPS[MEMBER.homeCurrency][1]);
+  const [currency, setCurrency] = useState<Currency>(homeCurrency);
+  const [chip, setChip] = useState<number | "other">(AMOUNT_CHIPS[homeCurrency][1]);
   const [other, setOther] = useState("");
 
   const otherNum = Number(other.replace(/,/g, ""));
   const amount = chip === "other" ? (Number.isFinite(otherNum) && otherNum > 0 ? otherNum : 0) : chip;
-  const ill = illustrate(currency, amount);
+  const ill = illustrate(currency, amount, homeCurrency === "NGN" ? "home" : "diaspora");
   const acct = SOCIETY_ACCOUNTS[currency];
   const sym = CURRENCY_SYMBOL[currency];
 
@@ -56,7 +62,7 @@ export function PayScreen() {
       `Account name: ${acct.accountName}`,
       `Account number: ${acct.accountNumber}`,
       acct.extra ? `${acct.extra.label}: ${acct.extra.value}` : null,
-      `Reference: ${MEMBER.number}`,
+      `Reference: ${memberNo}`,
     ]
       .filter(Boolean)
       .join("\n");
@@ -165,7 +171,7 @@ export function PayScreen() {
             </div>
             {ill.belowMinimum && (
               <p role="note" className="m-0 mt-3 rounded-2xl border border-gold/60 bg-butter px-5 py-3 text-[14.5px] text-ink">
-                This is below the {formatMoney(ill.min.currency, ill.min.amount, false)} monthly minimum for diaspora members
+                This is below the {formatMoney(ill.min.currency, ill.min.amount, false)} monthly minimum
                 {currency !== ill.min.currency ? " (at the example rate)" : ""}. That&rsquo;s fine as a top-up — just make sure the month
                 adds up to at least {formatMoney(ill.min.currency, ill.min.amount, false)} in total.
               </p>
@@ -200,7 +206,7 @@ export function PayScreen() {
             <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gold px-5 py-4 text-forest-950">
               <div className="min-w-0">
                 <p className="m-0 text-[12px] font-bold tracking-[0.14em] uppercase">Your reference — always</p>
-                <p className="m-0 mt-0.5 text-[clamp(20px,3vw,26px)] font-bold tracking-[0.06em] break-all">{MEMBER.number}</p>
+                <p className="m-0 mt-0.5 text-[clamp(20px,3vw,26px)] font-bold tracking-[0.06em] break-all">{memberNo}</p>
               </div>
               <button
                 type="button"
@@ -216,47 +222,57 @@ export function PayScreen() {
             </p>
           </section>
 
-          <ReceiptUpload />
+          <ReceiptUpload memberNo={memberNo} currency={currency} amount={amount} thisMonth={thisMonth} proofs={proofs} />
         </div>
 
         {/* Side column */}
         <div className="grid min-w-0 content-start gap-6">
-          <Card as="section" aria-labelledby="fee-h" className="p-6!">
-            <h2 id="fee-h" className="eyebrow">
-              Joining fee
-            </h2>
-            <div className="mt-3 flex items-center justify-between gap-3">
-              <p className="m-0 text-[24px] font-bold text-ink">{formatMoney(JOINING_FEE_PAID.currency, JOINING_FEE_PAID.amount)}</p>
-              <span className="inline-flex items-center gap-1 rounded-full bg-mist px-3 py-1 text-[12.5px] font-bold tracking-wide text-forest-800">
-                <CheckIcon size={13} />
-                PAID
-              </span>
-            </div>
-            <p className="m-0 mt-2 text-[14.5px]">
-              {JOINING_FEE_PAID.method} · paid to {JOINING_FEE.payee} (manager) · receipt emailed. One-off, not a share.
-            </p>
-          </Card>
+          {fee && (
+            <Card as="section" aria-labelledby="fee-h" className="p-6!">
+              <h2 id="fee-h" className="eyebrow">
+                Joining fee
+              </h2>
+              <div className="mt-3 flex items-center justify-between gap-3">
+                <p className="m-0 text-[24px] font-bold text-ink">
+                  {homeCurrency === "NGN" ? formatNaira(JOINING_FEE.ngn) : formatMoney("GBP", JOINING_FEE.gbp, false)}
+                </p>
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[12.5px] font-bold tracking-wide ${
+                    fee.verified ? "bg-mist text-forest-800" : "bg-butter text-gold-ink"
+                  }`}
+                >
+                  {fee.verified && <CheckIcon size={13} />}
+                  {fee.verified ? "PAID" : "BEING CHECKED"}
+                </span>
+              </div>
+              <p className="m-0 mt-2 text-[14.5px]">
+                {fee.method}
+                {fee.datePaid ? ` · ${fee.datePaid}` : ""} · paid to {JOINING_FEE.payee} (manager). One-off, not a share.
+              </p>
+            </Card>
+          )}
 
           <Card as="section" aria-labelledby="recent-h" className="p-6!">
-            <div className="flex items-center justify-between gap-3">
-              <h2 id="recent-h" className="eyebrow">
-                Recent payments
-              </h2>
-              <SamplePill />
-            </div>
-            <ul className="m-0 mt-3 list-none p-0">
-              {CONTRIBUTIONS.slice(0, 5).map((c) => (
-                <li key={c.id} className="flex items-start justify-between gap-3 border-b border-line py-3 last:border-0 last:pb-0">
-                  <div className="min-w-0 text-[15px]">
-                    <p className="m-0 text-ink">
-                      {formatDayMonth(c.date)} · {c.kind === "shares" ? c.account : "Joining fee"}
-                    </p>
-                    <p className="m-0 text-[13.5px] text-muted">{c.kind === "shares" ? `${c.status} · ${c.shares} shares` : c.account}</p>
-                  </div>
-                  <p className="m-0 font-semibold text-ink tabular-nums">{formatMoney(c.currency, c.amount)}</p>
-                </li>
-              ))}
-            </ul>
+            <h2 id="recent-h" className="eyebrow">
+              Recent payments
+            </h2>
+            {recent.length ? (
+              <ul className="m-0 mt-3 list-none p-0">
+                {recent.map((c) => (
+                  <li key={c.receiptNo} className="flex items-start justify-between gap-3 border-b border-line py-3 last:border-0 last:pb-0">
+                    <div className="min-w-0 text-[15px]">
+                      <p className="m-0 text-ink">{c.period}</p>
+                      <p className="m-0 text-[13.5px] text-muted">
+                        {c.paidAt} · {c.receiptNo}
+                      </p>
+                    </div>
+                    <p className="m-0 font-semibold text-ink tabular-nums">{c.amount}</p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="m-0 mt-3 text-[14.5px] text-muted">No payments recorded yet. Your first one will show here with its receipt.</p>
+            )}
           </Card>
 
           <aside className="rounded-[22px] bg-cream p-6">
@@ -271,40 +287,80 @@ export function PayScreen() {
   );
 }
 
-function ReceiptUpload() {
-  const toast = useToast();
+function ReceiptUpload({
+  memberNo,
+  currency,
+  amount,
+  thisMonth,
+  proofs,
+}: {
+  memberNo: string;
+  currency: Currency;
+  amount: number;
+  thisMonth: string;
+  proofs: ContributionsView["proofs"];
+}) {
   const id = useId();
+  const today = new Date().toISOString().slice(0, 10);
   const [open, setOpen] = useState(false);
   const [file, setFile] = useState<File | null>(null);
+  const [f, setF] = useState({ amount: "", currency: currency as string, period: thisMonth, paidOn: today, bankRef: "" });
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [done, setDone] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const choose = (f: File | null) => {
+  const start = () => {
+    // Start the form with what the member picked above, so it is usually just "attach and send".
+    setF({ amount: amount > 0 ? String(amount) : "", currency, period: thisMonth, paidOn: today, bankRef: "" });
+    setError("");
+    setDone(false);
+    setOpen(true);
+  };
+
+  const choose = (file: File | null) => {
     setError("");
     setFile(null);
-    if (!f) return;
-    if (!ACCEPT.includes(f.type) && !/\.(pdf|jpe?g|png|webp|heic|heif)$/i.test(f.name)) {
+    if (!file) return;
+    if (!ACCEPT.includes(file.type) && !/\.(pdf|jpe?g|png|webp|heic)$/i.test(file.name)) {
       setError("Please choose a photo (JPG, PNG, WebP, HEIC) or a PDF.");
       return;
     }
-    if (f.size > MAX_BYTES) {
-      setError(`That file is ${(f.size / 1024 / 1024).toFixed(1)} MB. The limit is 5 MB.`);
+    if (file.size > MAX_BYTES) {
+      setError(`That file is ${(file.size / 1024 / 1024).toFixed(1)} MB. The limit is ${Math.round(MAX_BYTES / 1024 / 1024)} MB.`);
       return;
     }
-    setFile(f);
+    setFile(file);
   };
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!file) {
-      setError(error || "Choose your receipt first.");
-      return;
+    if (!f.amount) return setError("Enter the amount you paid.");
+    if (!file) return setError(error || "Choose your receipt first.");
+    setBusy(true);
+    setError("");
+    try {
+      const body = new FormData();
+      Object.entries(f).forEach(([k, v]) => body.append(k, v));
+      body.append("file", file);
+      const res = await fetch("/api/member/payment-proof", { method: "POST", body });
+      const d = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (!res.ok || !d.ok) throw new Error(d.error || "We could not send that. Please try again.");
+      setDone(true);
+      setOpen(false);
+      setFile(null);
+      if (inputRef.current) inputRef.current.value = "";
+      // Show it in the list below with its status.
+      setTimeout(() => window.location.reload(), 1800);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "We could not send that. Please try again.");
+    } finally {
+      setBusy(false);
     }
-    toast("Receipt received (preview) — we’ll match it to the bank statement, usually within 1 working day.");
-    setFile(null);
-    setOpen(false);
-    if (inputRef.current) inputRef.current.value = "";
   };
+
+  const field = "mt-1.5 min-h-11 w-full rounded-xl border border-line-strong bg-paper px-3 text-[15px] text-ink focus:border-forest-800 focus:outline-none";
+  const lbl = "block text-[14.5px] font-medium text-ink";
 
   return (
     <Card aria-labelledby={`${id}-h`}>
@@ -313,28 +369,68 @@ function ReceiptUpload() {
           <strong id={`${id}-h`} className="font-semibold text-forest-800">
             Paid already?
           </strong>{" "}
-          Upload your receipt and we will match it faster. Shares appear on your dashboard once the bank confirms, usually within 1
-          working day.
+          Send your bank receipt. The Treasurer checks it against the bank statement and you get a receipt by email. Sent by the 7th, it
+          counts as on time.
         </p>
         {!open && (
-          <button type="button" className={btnPrimary} onClick={() => setOpen(true)} aria-expanded={false} aria-controls={`${id}-form`}>
+          <button type="button" className={btnPrimary} onClick={start} aria-expanded={false} aria-controls={`${id}-form`}>
             I&rsquo;ve paid — upload receipt
           </button>
         )}
       </div>
+      {done && (
+        <p role="status" className="m-0 mt-4 inline-flex items-center gap-1.5 text-[15px] font-medium text-forest-800">
+          <CheckIcon size={16} />
+          Thank you. Your receipt has been sent to the Treasurer.
+        </p>
+      )}
       {open && (
-        <form id={`${id}-form`} onSubmit={submit} noValidate className="mt-5 border-t border-line pt-5">
-          <label htmlFor={`${id}-file`} className="block text-[15px] font-semibold text-ink">
+        <form id={`${id}-form`} onSubmit={(e) => void submit(e)} noValidate className="mt-5 border-t border-line pt-5">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className={lbl}>
+              Amount paid
+              <input
+                value={f.amount}
+                inputMode="decimal"
+                onChange={(e) => setF({ ...f, amount: e.target.value.replace(/[^\d.]/g, "") })}
+                className={field}
+              />
+            </label>
+            <label className={lbl}>
+              Currency
+              <select value={f.currency} onChange={(e) => setF({ ...f, currency: e.target.value })} className={field}>
+                {CURRENCIES.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className={lbl}>
+              For the month of
+              <input type="month" value={f.period} max={thisMonth} onChange={(e) => setF({ ...f, period: e.target.value })} className={field} />
+            </label>
+            <label className={lbl}>
+              Date you paid
+              <input type="date" value={f.paidOn} max={today} onChange={(e) => setF({ ...f, paidOn: e.target.value })} className={field} />
+            </label>
+            <label className={`${lbl} sm:col-span-2`}>
+              Bank reference (optional)
+              <input value={f.bankRef} onChange={(e) => setF({ ...f, bankRef: e.target.value })} className={field} />
+            </label>
+          </div>
+
+          <label htmlFor={`${id}-file`} className="mt-5 block text-[15px] font-semibold text-ink">
             Your bank receipt or screenshot
           </label>
           <p id={`${id}-hint`} className="m-0 mt-0.5 text-[13.5px] text-muted">
-            Photo or PDF, up to 5 MB. Make sure the reference {MEMBER.number} is visible.
+            Photo or PDF, up to {Math.round(MAX_BYTES / 1024 / 1024)} MB. Make sure the reference {memberNo} is visible.
           </p>
           <input
             ref={inputRef}
             id={`${id}-file`}
             type="file"
-            accept="image/*,application/pdf"
+            accept={ACCEPT.join(",")}
             aria-describedby={`${id}-hint${error ? ` ${id}-err` : ""}`}
             aria-invalid={error ? true : undefined}
             onChange={(e) => choose(e.target.files?.[0] ?? null)}
@@ -352,8 +448,8 @@ function ReceiptUpload() {
             </p>
           )}
           <div className="mt-4 flex flex-wrap gap-3">
-            <button type="submit" className={btnPrimary}>
-              Send receipt
+            <button type="submit" disabled={busy} className={btnPrimary}>
+              {busy ? "Sending…" : "Send receipt"}
             </button>
             <button
               type="button"
@@ -368,6 +464,22 @@ function ReceiptUpload() {
             </button>
           </div>
         </form>
+      )}
+      {proofs.length > 0 && (
+        <div className="mt-5 border-t border-line pt-4">
+          <h3 className="m-0 font-sans text-[14.5px] font-semibold text-ink">Receipts you sent</h3>
+          <ul className="m-0 mt-2 list-none p-0">
+            {proofs.map((p) => (
+              <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-line py-2.5 last:border-0">
+                <span className="text-[14.5px] text-ink">
+                  {p.amount} · {p.period} <span className="text-muted">· sent {p.sentAt}</span>
+                  {p.status === "rejected" && p.reason ? <span className="block text-[13.5px] text-danger">{p.reason}</span> : null}
+                </span>
+                <span className={`rounded-full px-3 py-1 text-[12.5px] font-bold ${PROOF_TONE[p.status]}`}>{PROOF_LABEL[p.status]}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </Card>
   );
