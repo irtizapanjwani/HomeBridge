@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 import { isDbConfigured } from "@/lib/db";
 import { runPaymentReminders } from "@/lib/payment-reminders";
-import { siteUrl } from "@/lib/site-url";
+import { isLiveDeployment, siteUrl } from "@/lib/site-url";
 import { runMonthlyStatements } from "@/lib/statements";
 import { autoSignOff } from "@/lib/reconciliation";
 
@@ -18,6 +18,9 @@ export async function GET(req: Request) {
     return NextResponse.json({ ok: false, error: "Not allowed" }, { status: 401 });
   }
   if (!isDbConfigured()) return NextResponse.json({ ok: false, error: "No database is configured" }, { status: 503 });
+  // Only the live site (homebridgecooperative.org) emails members. A test copy on another Vercel
+  // account shares the database, so without this it sent members reminders with its own links.
+  if (!isLiveDeployment()) return NextResponse.json({ ok: true, skipped: "Not the live HomeBridge site, so no emails were sent." });
   try {
     const site = siteUrl(req);
     const reminders = await runPaymentReminders(site);

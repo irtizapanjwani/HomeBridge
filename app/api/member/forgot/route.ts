@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+
+import { siteUrl } from "@/lib/site-url";
 import { isDbConfigured } from "@/lib/db";
 import { isEmailConfigured, sendPasswordReset } from "@/lib/email";
 import { findMemberByEmail, isMemberAuthConfigured } from "@/lib/member-auth";
@@ -69,7 +71,7 @@ export async function POST(req: Request) {
     // unadmitted record with no password still gets nothing.
     if (member?.passwordHash || member?.membership) {
       const token = await createResetToken(member.reference);
-      const origin = new URL(req.url).origin;
+      const origin = siteUrl(req);
       const sent = await sendPasswordReset({
         to: member.email,
         firstName: member.fullName.trim().split(/\s+/)[0] ?? "",

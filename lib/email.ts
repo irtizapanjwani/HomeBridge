@@ -6,7 +6,8 @@
 // RESEND_API_KEY is a server secret and is never sent to the browser. Until a sending domain is
 // verified in Resend, leave EMAIL_FROM unset: Resend's own test sender is used, which can only
 // deliver to the address that owns the Resend account. Once a domain is verified, set
-// EMAIL_FROM="HomeBridge Cooperative <no-reply@vekat.org>" and it delivers to anyone.
+// EMAIL_FROM to any verified address and it delivers to anyone. Member mail is always sent from
+// no-reply@homebridgecooperative.org (see senders()); a different EMAIL_FROM is only a fallback.
 
 import "server-only";
 
@@ -16,6 +17,29 @@ const RESEND_ENDPOINT = "https://api.resend.com/emails";
 
 /** Resend's shared test sender. Deliverable only to the Resend account's own address. */
 const TEST_FROM = "onboarding@resend.dev";
+
+/** Every member email comes from the HomeBridge domain (verified in Resend), never vekat.org. */
+const OFFICIAL_FROM_ADDRESS = "no-reply@homebridgecooperative.org";
+const OFFICIAL_DOMAIN = "homebridgecooperative.org";
+
+/**
+ * The sender addresses to try, in order. With EMAIL_FROM set (live), the first is always on the
+ * HomeBridge domain, keeping EMAIL_FROM's display name. If EMAIL_FROM is on another domain it is kept
+ * as a fallback, used only if Resend refuses the HomeBridge address, so mail never stops.
+ * With EMAIL_FROM unset, Resend's test sender is used (local testing).
+ */
+function senders(): string[] {
+  const configured = process.env.EMAIL_FROM?.trim() || "";
+  if (!configured) return [TEST_FROM];
+  const name = configured.match(/^\s*"?([^"<]*?)"?\s*</)?.[1]?.trim() || "HomeBridge Cooperative";
+  const address = (configured.match(/<([^>]+)>/)?.[1] || configured).trim().toLowerCase();
+  if (address.endsWith(`@${OFFICIAL_DOMAIN}`)) return [configured];
+  return [`${name} <${OFFICIAL_FROM_ADDRESS}>`, configured];
+}
+
+/** Resend's answer when the sending domain is not verified on this account. */
+const isSenderRefused = (status: number, message: string) =>
+  (status === 403 || status === 422) && /domain|from|sender|verif/i.test(message);
 
 const apiKey = process.env.RESEND_API_KEY;
 
@@ -27,7 +51,7 @@ export const isEmailConfigured = () => Boolean(apiKey);
  */
 export function emailSetup() {
   const from = process.env.EMAIL_FROM?.trim() || "";
-  return { configured: Boolean(apiKey), testMode: !from, from: from || TEST_FROM };
+  return { configured: Boolean(apiKey), testMode: !from, from: senders()[0] };
 }
 
 /** Resend's error message, in words an officer can act on. */
@@ -67,10 +91,20 @@ type SendInput = {
 export async function sendEmail(input: SendInput): Promise<SendResult> {
   if (!apiKey) return { ok: false, error: "RESEND_API_KEY is not set" };
 
-  const from = process.env.EMAIL_FROM?.trim() || TEST_FROM;
   const bcc = process.env.EMAIL_BCC?.trim() || "";
   const replyTo = process.env.EMAIL_REPLY_TO?.trim() || "";
 
+  const list = senders();
+  let last: SendResult & { refused?: boolean } = { ok: false, error: "No sender address" };
+  for (let i = 0; i < list.length; i++) {
+    last = await sendFrom(list[i], input, bcc, replyTo);
+    if (last.ok || !last.refused || i === list.length - 1) break;
+    console.error(`[email] Resend refused ${list[i]} (${last.error}); trying the next sender.`);
+  }
+  return last.ok ? last : { ok: false, error: last.error };
+}
+
+async function sendFrom(from: string, input: SendInput, bcc: string, replyTo: string): Promise<SendResult & { refused?: boolean }> {
   try {
     const res = await fetch(RESEND_ENDPOINT, {
       method: "POST",
@@ -101,7 +135,8 @@ export async function sendEmail(input: SendInput): Promise<SendResult> {
     if (!res.ok) {
       // Resend's message names the address or domain it refused, which is what makes a bad
       // EMAIL_FROM debuggable. It carries no member data, so it is safe to log.
-      return { ok: false, error: data?.message || `Resend returned ${res.status}` };
+      const message = data?.message || `Resend returned ${res.status}`;
+      return { ok: false, error: message, refused: isSenderRefused(res.status, message) };
     }
     return { ok: true, id: data?.id || "" };
   } catch (err) {
@@ -489,7 +524,8 @@ export async function sendContributionReceipt(input: ContributionReceiptEmail): 
  */
 export async function sendEmailBatch(items: { to: string; subject: string; text: string; html: string }[]): Promise<{ sent: number; failed: number; errors: string[] }> {
   if (!apiKey) return { sent: 0, failed: items.length, errors: ["RESEND_API_KEY is not set"] };
-  const from = process.env.EMAIL_FROM?.trim() || TEST_FROM;
+  const list = senders();
+  let from = list[0];
   const replyTo = process.env.EMAIL_REPLY_TO?.trim() || "";
   const out = { sent: 0, failed: 0, errors: [] as string[] };
   for (let i = 0; i < items.length; i += 100) {
@@ -504,6 +540,13 @@ export async function sendEmailBatch(items: { to: string; subject: string; text:
         ),
       });
       const data = (await res.json().catch(() => null)) as { data?: unknown[]; message?: string } | null;
+      if (!res.ok && list.length > 1 && from === list[0] && isSenderRefused(res.status, data?.message || "")) {
+        // The HomeBridge address was refused: switch to the fallback sender and redo this chunk.
+        console.error(`[email] Resend refused ${from} (${data?.message}); using the fallback sender.`);
+        from = list[1];
+        i -= 100;
+        continue;
+      }
       if (!res.ok) {
         out.failed += chunk.length;
         out.errors.push(data?.message || `Resend returned ${res.status}`);
