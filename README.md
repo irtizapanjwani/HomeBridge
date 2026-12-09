@@ -75,5 +75,3 @@ they said they paid. Shares, contributions and statements are still the sample f
 
 
 
-
-
