@@ -139,6 +139,17 @@ export function Footer() {
             Personal data is handled under the Nigeria Data Protection Act 2023 and UK GDPR. © {new Date().getFullYear()}{" "}
             HomeBridge Cooperative.
           </p>
+          <p className="m-0 mt-2">
+            <span className="block font-semibold text-cream">Powered by</span>
+            <a
+              href="https://webinventers.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-gold underline underline-offset-[3px] hover:text-cream"
+            >
+              Web Inventers
+            </a>
+          </p>
         </div>
       </div>
 
