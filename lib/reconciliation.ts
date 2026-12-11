@@ -77,6 +77,12 @@ export async function saveBankLines(lines: { lineKey: string; date: string; narr
   );
 }
 
+/** Every bank line ever uploaded, oldest first, for the board's "Bank lines and matching" report. */
+export async function allBankLines() {
+  const { lines } = await db();
+  return lines.find({}).sort({ firstSeen: 1, _id: 1 }).toArray();
+}
+
 const DAY = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Lagos", day: "numeric", month: "short", year: "numeric" });
 const days = (d: Date) => Math.floor((Date.now() - d.getTime()) / 86_400_000);
 
