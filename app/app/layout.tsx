@@ -5,6 +5,9 @@ import { Logo } from "@/components/ui/Logo";
 import { MobileTabBar } from "@/components/site/MobileTabBar";
 import { MemberNav } from "@/components/member/MemberNav";
 import { Footer } from "@/components/home/Footer";
+import { MemberSignIn } from "@/components/member/SignIn";
+import { isDbConfigured } from "@/lib/db";
+import { isMemberAuthConfigured } from "@/lib/member-auth";
 import { signedInMember } from "./load-view";
 
 export const metadata: Metadata = {
@@ -47,7 +50,13 @@ export default async function MemberLayout({ children }: { children: React.React
         contribution figures shown are sample data; your own application details are real.
       </p>
       <main id="main" className="pb-12 print:p-0">
-        {children}
+        {/*
+          Signed out: the sign-in form comes from here, not from the page. A click on Login is answered
+          from the prefetched layout, so the visitor sees the sign-in form at once. Rendering the page
+          instead put loading.tsx (shaped like the dashboard) on screen until the server replied, so a
+          signed-out visitor saw a dashboard skeleton for a second or two before the sign-in form.
+        */}
+        {who ? children : <MemberSignIn configured={isMemberAuthConfigured() && isDbConfigured()} />}
       </main>
       {/* The website's own footer on every member-area page; room for the phone tab bar under it. */}
       <div className="print:hidden">
