@@ -46,8 +46,8 @@ export default async function MemberLayout({ children }: { children: React.React
         </div>
       </header>
       <p className="m-0 border-b border-line bg-cream px-[clamp(16px,4vw,28px)] py-2 text-center text-[14px] text-body print:hidden">
-        <strong className="font-semibold text-forest-800">Preview</strong> — share accounts open once the cooperative launches. Any
-        contribution figures shown are sample data; your own application details are real.
+        <strong className="font-semibold text-forest-800">Preview</strong> — share accounts open in full once the cooperative&rsquo;s
+        registration and legal sign-off are complete. The details, payments and documents shown here are your own records.
       </p>
       <main id="main" className="pb-12 print:p-0">
         {/*
