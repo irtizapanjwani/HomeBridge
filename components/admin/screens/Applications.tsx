@@ -295,37 +295,6 @@ export function ApplicationsScreen({ dbConnected = false }: { dbConnected?: bool
     }
   }
 
-  function enterRegister(a: Application) {
-    if (!a.memberNo) return;
-    if (s.member(a.memberNo)) {
-      toast(`${a.memberNo} is already on the register.`, "warn");
-      return;
-    }
-    s.setMembers((cur) => [
-      ...cur,
-      {
-        no: a.memberNo!,
-        name: a.name,
-        type: a.type,
-        society: a.society,
-        chapter: a.chapter,
-        base: a.base,
-        livesIn: a.livesIn,
-        region: a.region,
-        route: a.landLocation ? `${a.route} (${a.landLocation.split(",")[0]})` : a.route,
-        phone: a.phone,
-        email: a.email,
-        status: "Awaiting first share",
-        joinedAt: TODAY,
-        kyc: a.kyc,
-        nominees: a.nominees,
-      },
-    ]);
-    update(a.id, { note: "Entered in the register — becomes Active when the first share is paid (6.4)." });
-    s.addLog("Entered in register", a.memberNo, "Fee paid", "Awaiting first share");
-    toast(`${a.memberNo} entered in the register. They become Active when the first share is paid (6.4).`);
-  }
-
   /**
    * Reads a Google Form export.
    *
@@ -655,7 +624,6 @@ export function ApplicationsScreen({ dbConnected = false }: { dbConnected?: bool
             onIdCheck={recordIdCheck}
             onConfirmFee={confirmFee}
             onSendWelcome={sendWelcome}
-            onRegister={enterRegister}
             onDelete={destroy}
             deleting={deleting}
             deciding={deciding}
@@ -681,7 +649,6 @@ function Detail({
   onIdCheck,
   onConfirmFee,
   onSendWelcome,
-  onRegister,
   onDelete,
   deleting,
   deciding,
@@ -700,7 +667,6 @@ function Detail({
   onIdCheck: (a: Application, result: "Pass" | "Refer" | "Fail") => void | Promise<void>;
   onConfirmFee: (a: Application) => void | Promise<void>;
   onSendWelcome: (a: Application) => void | Promise<void>;
-  onRegister: (a: Application) => void;
   onDelete: (a: Application) => void;
   deleting: boolean;
   deciding: boolean;
@@ -925,13 +891,10 @@ function Detail({
             </a>
           ) : null}
           <p className="m-0 text-[14px] text-muted">
-            Fee paid. Under 6.4 the person becomes a member once they are entered in the register and their first share is paid.
+            {a.memberNo
+              ? "Fee paid and on the member register. Under 6.4 they become an Active member once their first share is paid."
+              : "Fee paid. They go on the member register when the application is accepted."}
           </p>
-          <div>
-            <Btn variant="primary" reason={decideReason ?? (a.memberNo && s.member(a.memberNo) ? "Already entered in the register." : undefined)} onClick={() => onRegister(a)}>
-              Enter in register
-            </Btn>
-          </div>
         </div>
       ) : null}
 
