@@ -56,7 +56,7 @@ export type DecisionResult =
    * the email went, false when it could not be sent. The decision stands either way.
    */
   | { ok: true; status: MemberStatus; memberNo?: string; emailed?: boolean }
-  | { ok: false; error: string; code: "not_found" | "settled" | "needs_reason" | "supporter" };
+  | { ok: false; error: string; code: "not_found" | "settled" | "needs_reason" | "supporter" | "needs_id" };
 
 /**
  * Records a decision against one application, and on approval issues the next membership number.
@@ -93,6 +93,12 @@ export async function decideApplication(input: DecisionInput): Promise<DecisionR
       error: `This application is already ${existing.status.toLowerCase()}`,
       code: "settled",
     };
+  }
+
+  // The screen blocks Approve until an ID check passes; the server holds the same line, so a stale
+  // screen, a second tab or a direct request cannot admit someone whose identity was not checked.
+  if (outcome === "approve" && existing.idCheck?.result !== "Pass") {
+    return { ok: false, error: "Record a passed ID check before approving", code: "needs_id" };
   }
 
   const status = STATUS_FOR[outcome];

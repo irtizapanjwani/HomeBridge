@@ -207,12 +207,6 @@ export function ApplicationsScreen({ dbConnected = false }: { dbConnected?: bool
     }
   }
 
-  function toSupporter(a: Application) {
-    update(a.id, { status: "Supporter", decidedBy: s.role.person, decisionReason: "No residence route yet (5.2) — added to the Supporter list." });
-    s.addLog("Moved to Supporter list", a.id, a.status, "Supporter (5.2)");
-    toast(`${a.name} added to the free Supporter list.`);
-  }
-
   /**
    * Records the officer's identity check on the server.
    *
@@ -620,7 +614,6 @@ export function ApplicationsScreen({ dbConnected = false }: { dbConnected?: bool
             decideReason={decideReason}
             onApprove={approve}
             onSubmitReason={submitReason}
-            onSupporter={toSupporter}
             onIdCheck={recordIdCheck}
             onConfirmFee={confirmFee}
             onSendWelcome={sendWelcome}
@@ -645,7 +638,6 @@ function Detail({
   decideReason,
   onApprove,
   onSubmitReason,
-  onSupporter,
   onIdCheck,
   onConfirmFee,
   onSendWelcome,
@@ -663,7 +655,6 @@ function Detail({
   decideReason?: string;
   onApprove: (a: Application) => void | Promise<void>;
   onSubmitReason: (a: Application) => void | Promise<void>;
-  onSupporter: (a: Application) => void;
   onIdCheck: (a: Application, result: "Pass" | "Refer" | "Fail") => void | Promise<void>;
   onConfirmFee: (a: Application) => void | Promise<void>;
   onSendWelcome: (a: Application) => void | Promise<void>;
@@ -805,14 +796,29 @@ function Detail({
         </div>
       ) : null}
 
+      {/* Approve, the ID check, the fee and the welcome pack report a refusal here. The reason and
+          delete boxes show their own, next to what was typed. */}
+      {err && !mode ? (
+        <Banner tone="danger" title="Not done:">
+          {err}
+        </Banner>
+      ) : null}
+
+      {a.receiptNo && !a.memberNo ? (
+        <a
+          href={`/api/admin/applications/${encodeURIComponent(a.id)}/fee-receipt`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex w-fit items-center gap-2 rounded-[10px] border border-line px-3 py-1.5 text-[13px] font-semibold text-forest-800 hover:bg-mint/40"
+        >
+          <DownloadIcon size={16} /> Fee receipt {a.receiptNo}
+        </a>
+      ) : null}
+
       {pending ? (
         <>
           <div className="flex flex-wrap gap-2">
-            {a.routeKind === "none" ? (
-              <Btn variant="primary" reason={decideReason} onClick={() => onSupporter(a)}>
-                Move to Supporter list
-              </Btn>
-            ) : (
+            {a.routeKind === "none" ? null : (
               <Btn
                 variant="primary"
                 reason={decideReason ?? (failing ? `Cannot approve: ${failing.why}` : undefined)}
@@ -839,6 +845,12 @@ function Detail({
             </Btn>
           </div>
           {failing && !decideReason && a.routeKind !== "none" ? <p className="m-0 -mt-1 text-[13px] text-danger">Approve is blocked: {failing.why}</p> : null}
+          {a.routeKind === "none" ? (
+            <p className="m-0 -mt-1 text-[13px] text-muted">
+              No residence route, so this person cannot be approved as a member (5.2). Ask for information about their link to Edo or
+              the FCT, or refuse with that reason.
+            </p>
+          ) : null}
           {mode && mode !== "delete" ? (
             <div className="flex flex-col gap-2 rounded-[14px] border border-line bg-[#FBF8EE] p-3.5">
               <label htmlFor="kyc-reason" className="text-[14px] font-semibold text-ink">
@@ -877,24 +889,9 @@ function Detail({
           <Btn variant="primary" reason={decideReason} disabled={deciding} onClick={() => onConfirmFee(a)}>
             {deciding ? "Saving…" : "Confirm fee received"}
           </Btn>
-          {err ? (
-            <p className="m-0 text-[13px] font-semibold text-danger" role="alert">
-              {err}
-            </p>
-          ) : null}
         </div>
       ) : a.status === "Fee paid" ? (
         <div className="flex flex-col gap-2">
-          {a.receiptNo && !a.memberNo ? (
-            <a
-              href={`/api/admin/applications/${encodeURIComponent(a.id)}/fee-receipt`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex w-fit items-center gap-2 rounded-[10px] border border-line px-3 py-1.5 text-[13px] font-semibold text-forest-800 hover:bg-mint/40"
-            >
-              <DownloadIcon size={16} /> Fee receipt {a.receiptNo}
-            </a>
-          ) : null}
           <p className="m-0 text-[14px] text-muted">
             {a.memberNo
               ? "Fee paid and on the member register. Under 6.4 they become an Active member once their first share is paid."

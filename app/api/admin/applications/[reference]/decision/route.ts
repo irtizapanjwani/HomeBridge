@@ -15,6 +15,7 @@ const STATUS_FOR_CODE: Record<string, number> = {
   settled: 409,
   needs_reason: 422,
   supporter: 409,
+  needs_id: 409,
 };
 
 /**

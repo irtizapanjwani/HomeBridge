@@ -153,8 +153,10 @@ export function toApplication(m: MemberDoc): Application {
     ...(m.welcomePack ? { welcomeSentAt: `${LAGOS_DATE.format(m.welcomePack.sentAt)}, ${LAGOS_TIME.format(m.welcomePack.sentAt)}` } : {}),
     note: [
       m.source === "vekat" ? "Registered on vekat.org." : m.source === "gform" ? "Imported from the Google Form." : "",
-      m.payment?.status === "Verified"
-        ? `Fee verified automatically by ${m.payment.provider ?? "the provider"}${m.payment.amount ? ` — ${m.payment.amount}` : ""}.`
+      m.payment?.status === "Verified" && m.payment.provider
+        ? `Fee verified automatically by ${m.payment.provider}${m.payment.amount ? ` — ${m.payment.amount}` : ""}.`
+        : m.payment?.status === "Verified"
+          ? `Fee confirmed by ${m.payment.verifiedBy || "an officer"}${m.payment.receiptNo ? `, receipt ${m.payment.receiptNo}` : ""}.`
         : m.payment?.status === "Claimed"
           ? `Fee claimed paid — ref ${m.payment.reference || "none given"}, not yet verified.`
           : "",
