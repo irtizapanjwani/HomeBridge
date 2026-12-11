@@ -135,7 +135,7 @@ export function ApplicationsScreen({ dbConnected = false }: { dbConnected?: bool
     const saved = await decide(a, "approve");
     if (!saved) return;
     const memberNo = saved.memberNo;
-    update(a.id, { status: "Approved (fee due)", memberNo, decidedBy: s.role.person, note: undefined, kyc: { ...a.kyc, reviewer: s.role.person } });
+    update(a.id, { status: a.receiptNo ? "Fee paid" : "Approved (fee due)", memberNo, decidedBy: s.role.person, note: undefined, kyc: { ...a.kyc, reviewer: s.role.person } });
     s.addLog("Approved application", a.id, a.status, `Approved (fee due) · issued ${memberNo}`);
     if (saved.welcomeSent) update(a.id, { welcomeSentAt: "just now" });
     toast(
@@ -877,6 +877,11 @@ function Detail({
           <Btn variant="primary" reason={decideReason} disabled={deciding} onClick={() => onConfirmFee(a)}>
             {deciding ? "Saving…" : "Confirm fee received"}
           </Btn>
+          {err ? (
+            <p className="m-0 text-[13px] font-semibold text-danger" role="alert">
+              {err}
+            </p>
+          ) : null}
         </div>
       ) : a.status === "Fee paid" ? (
         <div className="flex flex-col gap-2">

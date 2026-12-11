@@ -120,7 +120,9 @@ export function toApplication(m: MemberDoc): Application {
     goodCharacter: goodCharacterOf(m),
     submittedAt: LAGOS_DATE.format(m.submittedAt),
     submittedTime: LAGOS_TIME.format(m.submittedAt),
-    status: m.supporter ? "Supporter" : (STATUS[m.status] ?? "Submitted"),
+    // An accepted application whose joining fee has a receipt is "Fee paid": without this every
+    // accepted applicant read as still owing the fee after a reload, and offered to confirm it again.
+    status: m.supporter ? "Supporter" : m.status === "Approved" && m.payment?.receiptNo ? "Fee paid" : (STATUS[m.status] ?? "Submitted"),
     source: m.source === "gform" ? "gform" : "web",
     origin: m.source === "vekat" ? "vekat" : m.source === "gform" ? "gform" : "homebridge",
     // `source` on the admin type only knows "web" and "gform"; which site it came from is in the note.
