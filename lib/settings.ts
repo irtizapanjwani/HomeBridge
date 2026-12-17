@@ -25,13 +25,13 @@ export const FOUNDING_BLOCK = { ngn: 2_000_000, gbp: 1_000 }; // bye-law 5.4 (se
 export const MAX_HOLDING_SHARE = 0.2; // bye-law 11.3
 export const MAX_PROXIES = 5; // bye-law 16.4
 
-/** Bye-law 14.1: the Society's nominated accounts. Details still to be confirmed by the client. */
+/** Bye-law 14.1: the Society's nominated accounts. Naira account confirmed by the client; USD and GBP still to be confirmed. */
 export const SOCIETY_ACCOUNTS = {
   NGN: {
     label: "UBA naira account",
-    bank: "United Bank for Africa (UBA) — to be confirmed",
-    accountName: "HomeBridge Cooperative Society Ltd",
-    accountNumber: "[UBA naira account number — to be confirmed]",
+    bank: "UBA",
+    accountName: "HomeBridge Cooperative Society",
+    accountNumber: "1032102449", // given by the client 17 Dec 2026
     extra: null as null | { label: string; value: string },
   },
   USD: {
