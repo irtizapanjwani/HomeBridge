@@ -25,7 +25,7 @@ export const FOUNDING_BLOCK = { ngn: 2_000_000, gbp: 1_000 }; // bye-law 5.4 (se
 export const MAX_HOLDING_SHARE = 0.2; // bye-law 11.3
 export const MAX_PROXIES = 5; // bye-law 16.4
 
-/** Bye-law 14.1: the Society's nominated accounts. Naira account confirmed by the client; USD and GBP still to be confirmed. */
+/** Bye-law 14.1: the Society's nominated accounts. All UBA, given by the client 17–18 Dec 2026. The client also has a euro account (3005275491); the site has no EUR yet. */
 export const SOCIETY_ACCOUNTS = {
   NGN: {
     label: "UBA naira account",
@@ -35,18 +35,18 @@ export const SOCIETY_ACCOUNTS = {
     extra: null as null | { label: string; value: string },
   },
   USD: {
-    label: "US dollar domiciliary",
-    bank: "[Bank — to be confirmed]",
-    accountName: "HomeBridge Cooperative Society Ltd",
-    accountNumber: "[USD domiciliary number — to be confirmed]",
-    extra: { label: "SWIFT / BIC", value: "[To be confirmed]" },
+    label: "UBA dollar account",
+    bank: "UBA",
+    accountName: "HomeBridge Cooperative Society",
+    accountNumber: "3005275439", // given by the client 18 Dec 2026
+    extra: { label: "SWIFT / BIC", value: "UNAFNGLA" }, // UBA head office code; client to confirm with UBA
   },
   GBP: {
-    label: "Pound sterling domiciliary",
-    bank: "[Bank — to be confirmed]",
-    accountName: "HomeBridge Cooperative Society Ltd",
-    accountNumber: "[GBP domiciliary number — to be confirmed]",
-    extra: { label: "SWIFT / BIC", value: "[To be confirmed]" },
+    label: "UBA pound account",
+    bank: "UBA",
+    accountName: "HomeBridge Cooperative Society",
+    accountNumber: "3005275460", // given by the client 18 Dec 2026
+    extra: { label: "SWIFT / BIC", value: "UNAFNGLA" }, // UBA head office code; client to confirm with UBA
   },
 } as const;
 
