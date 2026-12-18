@@ -25,7 +25,7 @@ export const FOUNDING_BLOCK = { ngn: 2_000_000, gbp: 1_000 }; // bye-law 5.4 (se
 export const MAX_HOLDING_SHARE = 0.2; // bye-law 11.3
 export const MAX_PROXIES = 5; // bye-law 16.4
 
-/** Bye-law 14.1: the Society's nominated accounts. All UBA, given by the client 17–18 Dec 2026. The client also has a euro account (3005275491); the site has no EUR yet. */
+/** Bye-law 14.1: the Society's nominated accounts. All UBA, given by the client 17–18 Dec 2026. EUR shows on the Pay screen only for now: contributions, minimums and reports are still NGN/GBP/USD. */
 export const SOCIETY_ACCOUNTS = {
   NGN: {
     label: "UBA naira account",
@@ -48,9 +48,16 @@ export const SOCIETY_ACCOUNTS = {
     accountNumber: "3005275460", // given by the client 18 Dec 2026
     extra: { label: "SWIFT / BIC", value: "UNAFNGLA" }, // UBA head office code; client to confirm with UBA
   },
+  EUR: {
+    label: "UBA euro account",
+    bank: "UBA",
+    accountName: "HomeBridge Cooperative Society",
+    accountNumber: "3005275491", // given by the client 18 Dec 2026
+    extra: { label: "SWIFT / BIC", value: "UNAFNGLA" }, // UBA head office code; client to confirm with UBA
+  },
 } as const;
 
 export type Currency = keyof typeof SOCIETY_ACCOUNTS;
 
 /** Illustration only — real conversions use the bank rate on the day received (bye-law 11.2). */
-export const EXAMPLE_RATES: Record<Currency, number> = { NGN: 1, USD: 1_500, GBP: 2_000 };
+export const EXAMPLE_RATES: Record<Currency, number> = { NGN: 1, USD: 1_500, GBP: 2_000, EUR: 1_750 };

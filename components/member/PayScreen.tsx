@@ -14,7 +14,11 @@ const CURRENCIES: { id: Currency; label: string }[] = [
   { id: "NGN", label: "₦ Naira" },
   { id: "USD", label: "$ US dollar" },
   { id: "GBP", label: "£ Pound" },
+  { id: "EUR", label: "€ Euro" },
 ];
+
+// Receipts can only be recorded in the contribution currencies (lib/contributions.ts), which have no euro yet.
+const PROOF_CURRENCIES = CURRENCIES.filter((c) => c.id !== "EUR");
 
 // Same limits the server checks (app/api/member/payment-proof), so the member hears about a problem before uploading.
 const MAX_BYTES = DOC_MAX_BYTES;
@@ -372,12 +376,18 @@ function ReceiptUpload({
           Send your bank receipt. The Treasurer checks it against the bank statement and you get a receipt by email. Sent by the 7th, it
           counts as on time.
         </p>
-        {!open && (
+        {!open && currency !== "EUR" && (
           <button type="button" className={btnPrimary} onClick={start} aria-expanded={false} aria-controls={`${id}-form`}>
             I&rsquo;ve paid — upload receipt
           </button>
         )}
       </div>
+      {!open && currency === "EUR" && (
+        <p className="m-0 mt-4 text-[15px] text-muted">
+          Paid in euros? Please email your bank receipt to info@homebridgecooperative.org with your member number {memberNo}. Euro
+          receipts can&rsquo;t be uploaded here yet.
+        </p>
+      )}
       {done && (
         <p role="status" className="m-0 mt-4 inline-flex items-center gap-1.5 text-[15px] font-medium text-forest-800">
           <CheckIcon size={16} />
@@ -399,7 +409,7 @@ function ReceiptUpload({
             <label className={lbl}>
               Currency
               <select value={f.currency} onChange={(e) => setF({ ...f, currency: e.target.value })} className={field}>
-                {CURRENCIES.map((c) => (
+                {PROOF_CURRENCIES.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.label}
                   </option>

@@ -47,6 +47,7 @@ export const ACCOUNT_SHORT: Record<Currency, string> = {
   NGN: "Naira account",
   USD: "USD domiciliary",
   GBP: "GBP domiciliary",
+  EUR: "EUR domiciliary",
 };
 
 function shareLine(id: string, date: string, currency: Currency, amount: number, prevCarried = 0): Contribution {
@@ -116,7 +117,7 @@ export const formatDayMonth = (iso: string) => {
 export const formatMonthYear = (y: number, m: number) => `${MONTHS[m]} ${y}`;
 export const monthName = (m: number) => MONTHS_LONG[m];
 
-export const CURRENCY_SYMBOL: Record<Currency, string> = { NGN: "₦", USD: "$", GBP: "£" };
+export const CURRENCY_SYMBOL: Record<Currency, string> = { NGN: "₦", USD: "$", GBP: "£", EUR: "€" };
 
 export function formatMoney(currency: Currency, amount: number, decimals = currency !== "NGN") {
   const n = amount.toLocaleString("en-GB", {
@@ -233,6 +234,7 @@ export const AMOUNT_CHIPS: Record<Currency, number[]> = {
   NGN: [5_000, 10_000, 20_000, 50_000],
   USD: [30, 60, 120, 300],
   GBP: [25, 50, 100, 250],
+  EUR: [30, 60, 120, 300], // example amounts only; no euro minimum set yet
 };
 
 /** Example conversion: whole shares at ₦1,000; the rest is held as unallocated credit. */
