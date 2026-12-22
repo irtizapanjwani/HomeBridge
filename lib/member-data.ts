@@ -233,7 +233,7 @@ export function withdrawalEligibility(asOf = SAMPLE_AS_OF, list: Contribution[] 
 export const AMOUNT_CHIPS: Record<Currency, number[]> = {
   NGN: [5_000, 10_000, 20_000, 50_000],
   USD: [30, 60, 120, 300],
-  GBP: [25, 50, 100, 250],
+  GBP: [30, 60, 120, 300],
   EUR: [30, 60, 120, 300], // example amounts only; no euro minimum set yet
 };
 
