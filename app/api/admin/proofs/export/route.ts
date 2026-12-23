@@ -68,7 +68,9 @@ export async function GET() {
       detail: `Proofs of payment (CSV, ${proofs.length} uploaded, ${notSent.length} not uploaded)`,
     }).catch(() => {});
     const date = new Date().toISOString().slice(0, 10);
-    return new NextResponse("\uFEFF" + rows.join("\r\n"), {
+    // "sep=," makes Excel split on commas even where the computer's list separator is ";" (most of Europe),
+    // which otherwise puts every row in column A. Excel ignores the UTF-8 BOM when sep= is used, so there is none.
+    return new NextResponse(["sep=,", ...rows].join("\r\n"), {
       headers: {
         "Content-Type": "text/csv; charset=utf-8",
         "Content-Disposition": `attachment; filename="homebridge-proofs-of-payment-${date}.csv"`,
