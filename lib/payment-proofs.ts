@@ -206,3 +206,26 @@ export async function rejectProof(id: string, reason: string, actor: string, sit
   });
   return { ok: true, emailed };
 }
+
+/**
+ * For the "Download CSV" on the proofs screen: every proof ever sent (newest first), and the admitted
+ * members who have never sent one.
+ */
+export async function proofExport() {
+  await ensureIndexes().catch(() => {});
+  const [all, { members }] = await Promise.all([(await proofs()).find({}).sort({ submittedAt: -1 }).toArray(), collections()]);
+  const sent = new Set(all.map((p) => p.memberNo));
+  const admitted = await members
+    .find({ "membership.memberNo": { $exists: true } })
+    .project<Pick<MemberDoc, "fullName" | "email" | "whatsapp" | "chapter" | "memberType" | "membership">>({
+      fullName: 1,
+      email: 1,
+      whatsapp: 1,
+      chapter: 1,
+      memberType: 1,
+      membership: 1,
+    })
+    .sort({ "membership.memberNo": 1 })
+    .toArray();
+  return { proofs: all, notSent: admitted.filter((m) => m.membership && !sent.has(m.membership.memberNo)) };
+}

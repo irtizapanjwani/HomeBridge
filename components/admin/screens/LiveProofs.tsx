@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useToast } from "@/components/ui/Toast";
+import { DownloadIcon } from "@/components/ui/Icons";
 import { notifyPayChange } from "../lib";
 import { Banner, Btn, Card, CardTitle, Pill, Table, Td, Th, inputCls } from "../ui";
 
@@ -90,7 +91,22 @@ export function ProofsCard() {
 
   return (
     <Card className="flex flex-col gap-3 p-5">
-      <CardTitle id="proofs" aside={pending ? <Pill tone={pending.length ? "warm" : "green"}>{pending.length ? `${pending.length} waiting` : "None waiting"}</Pill> : null}>
+      <CardTitle
+        id="proofs"
+        aside={
+          <div className="flex flex-wrap items-center gap-2">
+            {pending ? <Pill tone={pending.length ? "warm" : "green"}>{pending.length ? `${pending.length} waiting` : "None waiting"}</Pill> : null}
+            {/* A plain link: the browser saves the file the server sends (members who uploaded, then those who have not). */}
+            <a
+              href="/api/admin/proofs/export"
+              download
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-forest-800 bg-forest-800 px-3.5 text-[13.5px] font-semibold text-cream hover:bg-forest-700"
+            >
+              <DownloadIcon size={15} /> Download CSV
+            </a>
+          </div>
+        }
+      >
         Proofs of payment to check
       </CardTitle>
       <p className="m-0 text-[14px] text-body">
