@@ -14,7 +14,8 @@
 // to Administrator and Treasurer"). Nothing is stored as a "flag": overdue is worked out from the
 // contributions ledger each time, so it clears the moment a payment is recorded.
 //
-// A member's first cycle is the month after the one they were admitted in, so nobody admitted on
+// A member's first cycle is the month after the one they were admitted in, and never before
+// CONTRIBUTIONS_START (January 2027, lib/settings.ts), so nobody admitted on
 // the 20th is told on the 21st that they are overdue. The job runs at 07:00 UTC (08:00 Lagos), so
 // nothing goes out between 21:00 and 07:00.
 
@@ -28,6 +29,7 @@ import { type TemplateKey, buttonBlock, renderTemplate } from "@/lib/email-templ
 import { type MemberDoc, collections } from "@/lib/members";
 import { meetsMinimum, minimumFor, monthsBetween } from "@/lib/missed-payments";
 import { holidayMonths } from "@/lib/payment-holidays";
+import { firstDuePeriod } from "@/lib/settings";
 import { pendingProofMembers } from "@/lib/payment-proofs";
 
 export type Stage = "due" | "day5" | "day7" | "overdue" | "day15";
@@ -110,11 +112,6 @@ export function stageFor(day: number): (typeof STAGES)[number] | null {
   return [...STAGES].reverse().find((s) => day >= s.day) ?? null;
 }
 
-/** The month after `period`. */
-function nextPeriod(period: string) {
-  const [y, m] = period.split("-").map(Number);
-  return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, "0")}`;
-}
 
 const dueByLabel = (period: string) =>
   new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${period}-07T12:00:00Z`));
@@ -247,7 +244,7 @@ export async function runPaymentReminders(site: string, opts: RunOptions = {}): 
   for (const m of admitted) {
     const no = m.membership!.memberNo;
     const admittedIn = periodOf(m.membership!.admittedAt);
-    const firstCycle = testing ? admittedIn : nextPeriod(admittedIn);
+    const firstCycle = testing ? admittedIn : firstDuePeriod(admittedIn); // never before January 2027
     if (firstCycle > period) continue; // admitted this month: their first cycle is next month
     base.checked++;
 

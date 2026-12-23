@@ -5,6 +5,7 @@
 import "server-only";
 
 import { type ContributionCurrency, CURRENCIES, allContributions, money, periodOf } from "@/lib/contributions";
+import { firstDuePeriod } from "@/lib/settings";
 import { collections } from "@/lib/members";
 import { meetsMinimum } from "@/lib/missed-payments";
 import { holidayMonths } from "@/lib/payment-holidays";
@@ -50,8 +51,8 @@ export async function transparency(): Promise<Transparency> {
     const no = m.membership!.memberNo;
     const z = zones.get(m.chapter || "Other") ?? { members: 0, due: 0, paid: 0 };
     z.members++;
-    // Members start paying the month after they are admitted; a month on holiday is not due.
-    if (periodOf(m.membership!.admittedAt) < period && !onHoliday.get(no)?.has(period)) {
+    // Members start paying the month after they are admitted, and not before January 2027; a month on holiday is not due.
+    if (firstDuePeriod(periodOf(m.membership!.admittedAt)) <= period && !onHoliday.get(no)?.has(period)) {
       z.due++;
       due++;
       if (meetsMinimum(thisMonth.get(no) ?? {}) || waiting.has(no)) {

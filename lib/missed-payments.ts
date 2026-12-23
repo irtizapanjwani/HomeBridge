@@ -14,7 +14,7 @@ import { sendEmail } from "@/lib/email";
 import { buttonBlock, renderTemplate } from "@/lib/email-templates";
 import { type MemberDoc, collections } from "@/lib/members";
 import { holidayMonths } from "@/lib/payment-holidays";
-import { MIN_MONTHLY } from "@/lib/settings";
+import { MIN_MONTHLY, firstDuePeriod } from "@/lib/settings";
 
 export const isPeriod = (v: unknown): v is string => typeof v === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(v);
 
@@ -158,6 +158,7 @@ export async function missedPayments(period: string): Promise<MissedResult> {
   let paidCount = 0;
   for (const m of admitted) {
     const no = m.membership!.memberNo;
+    if (firstDuePeriod(periodOf(m.membership!.admittedAt)) > period) continue; // nothing due yet (payments start January 2027)
     const byPeriod = ledger.get(no) ?? new Map<string, Totals>();
     const thisMonth = byPeriod.get(period) ?? {};
     const holiday = onHoliday.get(no) ?? new Set<string>();
@@ -165,7 +166,7 @@ export async function missedPayments(period: string): Promise<MissedResult> {
       paidCount++;
       continue;
     }
-    const short = monthsBetween(firstMonthAfter(periodOf(m.membership!.admittedAt)), period).filter((p) => !meetsMinimum(byPeriod.get(p) ?? {}) && !holiday.has(p));
+    const short = monthsBetween(firstDuePeriod(periodOf(m.membership!.admittedAt)), period).filter((p) => !meetsMinimum(byPeriod.get(p) ?? {}) && !holiday.has(p));
     const paid = describe(thisMonth);
     const reminded = m.contributionReminders?.[period];
     rows.push({
@@ -197,10 +198,6 @@ function monthStart(period: string) {
   return new Date(Date.UTC(y, m - 1, 1)); // matches periodOf(), which reads months in UTC
 }
 
-function firstMonthAfter(period: string) {
-  const [y, m] = period.split("-").map(Number);
-  return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, "0")}`;
-}
 
 // ---------- Email F ----------
 
