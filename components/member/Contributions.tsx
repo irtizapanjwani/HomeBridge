@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { DownloadIcon } from "@/components/ui/Icons";
 import { Card, btnPrimary, btnSecondary, textLink } from "./bits";
+import { MonthPicker } from "./MonthPicker";
 
 export type ContributionsView = {
   /** key = YYYY-MM and value/currency = the plain number, for yearly totals on the Statements page. */
@@ -113,18 +114,21 @@ export function ContributionsCard({ c }: { c: ContributionsView }) {
 
 function ProofForm({ currency, thisMonth }: { currency: ContributionsView["currency"]; thisMonth: string }) {
   const today = new Date().toISOString().slice(0, 10);
-  const [f, setF] = useState({ amount: "", currency: currency as string, period: thisMonth, paidOn: today, bankRef: "", note: "" });
+  const [f, setF] = useState({ amount: "", currency: currency as string, paidOn: today, bankRef: "", note: "" });
+  const [months, setMonths] = useState<string[]>([thisMonth]);
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   async function send() {
+    if (!months.length) return setMsg({ ok: false, text: "Choose the month or months this payment is for." });
     if (!file) return setMsg({ ok: false, text: "Attach a photo or PDF of the bank receipt." });
     setBusy(true);
     setMsg(null);
     try {
       const body = new FormData();
       Object.entries(f).forEach(([k, v]) => body.append(k, v));
+      body.append("periods", months.join(","));
       body.append("file", file);
       const res = await fetch("/api/member/payment-proof", { method: "POST", body });
       const d = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
@@ -157,10 +161,7 @@ function ProofForm({ currency, thisMonth }: { currency: ContributionsView["curre
             <option value="USD">Dollars ($)</option>
           </select>
         </label>
-        <label className={label}>
-          For the month of
-          <input type="month" value={f.period} max={thisMonth} onChange={(e) => setF({ ...f, period: e.target.value })} className={field} />
-        </label>
+        <MonthPicker thisMonth={thisMonth} months={months} onChange={setMonths} amount={Number(f.amount) || 0} currency={f.currency as "NGN" | "GBP" | "USD"} />
         <label className={label}>
           Date you paid
           <input type="date" value={f.paidOn} max={today} onChange={(e) => setF({ ...f, paidOn: e.target.value })} className={field} />
