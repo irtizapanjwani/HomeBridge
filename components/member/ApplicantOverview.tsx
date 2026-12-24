@@ -274,16 +274,19 @@ export function ApplicantHero({
 export function MemberStats({
   totals,
   shares,
+  homeCurrency = "NGN",
   meetingDays,
   openVotes,
 }: {
   totals: string[];
   shares: number;
+  /** What "nothing yet" shows in: ₦0 for members in Nigeria, £0 for the diaspora. */
+  homeCurrency?: "NGN" | "GBP" | "USD";
   meetingDays: number | null;
   openVotes: number;
 }) {
   const stats = [
-    { value: totals.length ? totals.join(" + ") : "£0", label: "Total contributed", href: "#contributions" },
+    { value: totals.length ? totals.join(" + ") : `${{ NGN: "₦", GBP: "£", USD: "$" }[homeCurrency]}0`, label: "Total contributed", href: "#contributions" },
     { value: shares.toLocaleString("en-GB"), label: shares === 1 ? "Share owned" : "Shares owned", href: "#contributions" },
     {
       value: meetingDays === null ? "—" : meetingDays === 0 ? "Today" : `${meetingDays} days`,

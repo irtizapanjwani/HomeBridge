@@ -205,6 +205,7 @@ export function Account({ view }: { view: AccountView }) {
           <MemberStats
             totals={c?.totals ?? []}
             shares={c?.shares ?? 0}
+            homeCurrency={c?.currency ?? "NGN"}
             meetingDays={view.meeting ? view.meeting.daysLeft : null}
             openVotes={view.motions?.filter((m) => m.status === "open").length ?? 0}
           />
