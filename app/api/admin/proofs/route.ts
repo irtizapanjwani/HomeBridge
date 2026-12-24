@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 
 import { isSignedIn } from "@/lib/admin-auth";
-import { money, periodLabel } from "@/lib/contributions";
+import { money } from "@/lib/contributions";
 import { isDbConfigured } from "@/lib/db";
-import { type ProofDoc, proofQueue } from "@/lib/payment-proofs";
+import { type ProofDoc, proofMonths, proofPeriods, proofQueue } from "@/lib/payment-proofs";
+import { splitAmount } from "@/lib/months";
 
 const DAY = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Lagos", day: "numeric", month: "short", year: "numeric" });
 
@@ -12,7 +13,10 @@ const view = (p: ProofDoc) => ({
   memberNo: p.memberNo,
   name: p.name,
   amount: money(p.amount, p.currency),
-  period: periodLabel(p.period),
+  period: proofMonths(p),
+  months: proofPeriods(p).length,
+  /** What each month gets when it is approved, e.g. "₦5,000 a month" (only when several months). */
+  perMonth: proofPeriods(p).length > 1 ? `${money(splitAmount(p.amount, proofPeriods(p).length, p.currency === "NGN")[0], p.currency)} a month` : "",
   paidOn: DAY.format(new Date(`${p.paidOn}T12:00:00Z`)),
   bankRef: p.bankRef,
   note: p.note,

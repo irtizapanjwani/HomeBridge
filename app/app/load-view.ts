@@ -10,7 +10,7 @@ import { certificateNoFor } from "@/lib/pdf/certificate";
 import { packMemberOf } from "@/lib/welcome-pack";
 import { CURRENCIES, contributionsFor, money, periodLabel, periodOf, SHARES_NOTE, sharesFor } from "@/lib/contributions";
 import { holidaysFor } from "@/lib/payment-holidays";
-import { proofsFor } from "@/lib/payment-proofs";
+import { proofMonths, proofsFor } from "@/lib/payment-proofs";
 import { lagosToday } from "@/lib/payment-reminders";
 import { transparency } from "@/lib/transparency";
 import { ideasFor, motionsForMember } from "@/lib/votes";
@@ -134,7 +134,7 @@ export async function loadAccountView(need: Need[] = EVERYTHING): Promise<{ view
             proofs: proofs.map((p) => ({
               id: String(p._id),
               amount: money(p.amount, p.currency),
-              period: periodLabel(p.period),
+              period: proofMonths(p),
               status: p.status,
               sentAt: SHORT.format(p.submittedAt),
               reason: p.reason ?? "",

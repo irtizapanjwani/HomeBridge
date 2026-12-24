@@ -8,7 +8,7 @@ import { currentMemberRef, findMemberByRef } from "@/lib/member-auth";
 import { proofProblem, submitProof } from "@/lib/payment-proofs";
 
 /**
- * A signed-in member sends proof of a contribution they paid: the amount, currency, month, date
+ * A signed-in member sends proof of a contribution they paid: the amount, currency, month or months, date
  * paid, bank reference, and a photo or PDF of the bank receipt. The member is taken from their
  * session, never from the form.
  */
@@ -29,7 +29,8 @@ export async function POST(req: Request) {
   const input = {
     amount: Number(text("amount").replace(/[^\d.]/g, "")),
     currency,
-    period: text("period"),
+    // "2027-01,2027-02,2027-03" (several months), or the older single "period" field.
+    periods: (text("periods") || text("period")).split(",").map((p) => p.trim()).filter(Boolean),
     paidOn: text("paidOn"),
     bankRef: text("bankRef"),
     note: text("note"),

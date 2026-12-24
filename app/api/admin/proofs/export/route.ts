@@ -2,9 +2,8 @@ import { NextResponse } from "next/server";
 
 import { currentOfficer, isSignedIn } from "@/lib/admin-auth";
 import { recordAudit } from "@/lib/audit";
-import { periodLabel } from "@/lib/contributions";
 import { isDbConfigured } from "@/lib/db";
-import { proofExport } from "@/lib/payment-proofs";
+import { proofExport, proofMonths, proofPeriods } from "@/lib/payment-proofs";
 
 const DAY = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Lagos", day: "numeric", month: "short", year: "numeric" });
 const STATUS = { pending: "Waiting", approved: "Approved", rejected: "Rejected" } as const;
@@ -27,14 +26,15 @@ export async function GET() {
     const { proofs, notSent } = await proofExport();
     const rows: string[] = [
       line([cell(`Members who uploaded a payment receipt (${proofs.length})`)]),
-      line(["Member number", "Name", "Amount", "Currency", "For month", "Paid on", "Bank reference", "Member note", "Uploaded on", "Status", "Decided by", "Decided on", "Reason (if rejected)", "Receipt number"].map(cell)),
+      line(["Member number", "Name", "Amount", "Currency", "For month(s)", "Number of months", "Paid on", "Bank reference", "Member note", "Uploaded on", "Status", "Decided by", "Decided on", "Reason (if rejected)", "Receipt number"].map(cell)),
       ...proofs.map((p) =>
         line([
           cell(p.memberNo),
           cell(p.name),
           cell(p.amount),
           cell(p.currency),
-          cell(periodLabel(p.period)),
+          cell(proofMonths(p)),
+          cell(proofPeriods(p).length),
           cell(DAY.format(new Date(`${p.paidOn}T12:00:00Z`))),
           text(p.bankRef),
           cell(p.note),

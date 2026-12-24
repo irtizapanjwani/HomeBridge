@@ -11,7 +11,11 @@ type Proof = {
   memberNo: string;
   name: string;
   amount: string;
+  /** "January, February and March 2027". */
   period: string;
+  months: number;
+  /** "₦5,000 a month" when the payment covers several months. */
+  perMonth: string;
   paidOn: string;
   bankRef: string;
   note: string;
@@ -112,7 +116,8 @@ export function ProofsCard() {
       <p className="m-0 text-[14px] text-body">
         When a member pays by transfer, they can upload their bank receipt from their account. Press <strong>View receipt</strong>, check the
         money really is in the bank, then press <strong>Approve</strong>: the payment is recorded and the member is emailed their receipt. If
-        something is wrong, press <strong>Reject</strong> and say why; the member is emailed the reason.
+        something is wrong, press <strong>Reject</strong> and say why; the member is emailed the reason. A payment for several months is split
+        equally across them, with a receipt for each month.
       </p>
       {err ? <Banner tone="danger">{err}</Banner> : null}
       {pending && pending.length === 0 ? <p className="m-0 text-[14px] text-muted">Nothing waiting. New proofs from members appear here.</p> : null}
@@ -122,7 +127,7 @@ export function ProofsCard() {
             <tr>
               <Th>Member</Th>
               <Th>Amount</Th>
-              <Th>For</Th>
+              <Th>For month(s)</Th>
               <Th>Paid on</Th>
               <Th>Sent</Th>
               <Th>{""}</Th>
@@ -140,7 +145,14 @@ export function ProofsCard() {
                   {p.bankRef ? <span className="block text-[12.5px] text-muted">Ref {p.bankRef}</span> : null}
                   {p.note ? <span className="block max-w-[220px] text-[12.5px] text-muted">“{p.note}”</span> : null}
                 </Td>
-                <Td>{p.period}</Td>
+                <Td>
+                  {p.period}
+                  {p.months > 1 ? (
+                    <span className="block text-[12.5px] text-muted">
+                      {p.months} months · {p.perMonth}
+                    </span>
+                  ) : null}
+                </Td>
                 <Td>{p.paidOn}</Td>
                 <Td>
                   {p.submittedAt}

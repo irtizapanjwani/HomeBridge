@@ -3,7 +3,8 @@
 import { useId, useRef, useState } from "react";
 import { useToast } from "@/components/ui/Toast";
 import { CheckIcon, ClipboardIcon, ShieldIcon } from "@/components/ui/Icons";
-import { JOINING_FEE, SHARE_PRICE_NGN, SOCIETY_ACCOUNTS, type Currency } from "@/lib/settings";
+import { JOINING_FEE, MIN_MONTHLY, SHARE_PRICE_NGN, SOCIETY_ACCOUNTS, type Currency } from "@/lib/settings";
+import { addMonths, periodsLabel, shortMonth, splitAmount } from "@/lib/months";
 import { DOC_CONTENT_TYPES, DOC_MAX_BYTES } from "@/lib/document-types";
 import { AMOUNT_CHIPS, CURRENCY_SYMBOL, formatMoney, formatNaira, illustrate } from "@/lib/member-data";
 import type { AccountView } from "./Account";
@@ -308,7 +309,11 @@ function ReceiptUpload({
   const today = new Date().toISOString().slice(0, 10);
   const [open, setOpen] = useState(false);
   const [file, setFile] = useState<File | null>(null);
-  const [f, setF] = useState({ amount: "", currency: currency as string, period: thisMonth, paidOn: today, bankRef: "" });
+  const [f, setF] = useState({ amount: "", currency: currency as string, paidOn: today, bankRef: "" });
+  // The month or months this payment is for. A member can pay ahead, e.g. ₦15,000 for January–March.
+  const [months, setMonths] = useState<string[]>([thisMonth]);
+  const monthChoices = Array.from({ length: 13 }, (_, i) => addMonths(thisMonth, i - 1)); // last month to 11 months ahead
+  const toggleMonth = (p: string) => setMonths((cur) => (cur.includes(p) ? cur.filter((x) => x !== p) : [...cur, p].sort()));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
@@ -316,7 +321,8 @@ function ReceiptUpload({
 
   const start = () => {
     // Start the form with what the member picked above, so it is usually just "attach and send".
-    setF({ amount: amount > 0 ? String(amount) : "", currency, period: thisMonth, paidOn: today, bankRef: "" });
+    setF({ amount: amount > 0 ? String(amount) : "", currency, paidOn: today, bankRef: "" });
+    setMonths([thisMonth]);
     setError("");
     setDone(false);
     setOpen(true);
@@ -340,12 +346,14 @@ function ReceiptUpload({
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!f.amount) return setError("Enter the amount you paid.");
+    if (!months.length) return setError("Choose the month or months this payment is for.");
     if (!file) return setError(error || "Choose your receipt first.");
     setBusy(true);
     setError("");
     try {
       const body = new FormData();
       Object.entries(f).forEach(([k, v]) => body.append(k, v));
+      body.append("periods", months.join(","));
       body.append("file", file);
       const res = await fetch("/api/member/payment-proof", { method: "POST", body });
       const d = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
@@ -416,10 +424,32 @@ function ReceiptUpload({
                 ))}
               </select>
             </label>
-            <label className={lbl}>
-              For the month of
-              <input type="month" value={f.period} max={thisMonth} onChange={(e) => setF({ ...f, period: e.target.value })} className={field} />
-            </label>
+            <fieldset className="m-0 min-w-0 border-0 p-0 sm:col-span-2">
+              <legend className={lbl}>Which month or months is this payment for?</legend>
+              <p className="m-0 mt-0.5 text-[13.5px] text-muted">Tick every month it covers. Paying ahead is fine, for example January, February and March.</p>
+              <div className="mt-2.5 flex flex-wrap gap-2">
+                {monthChoices.map((p, i) => {
+                  const on = months.includes(p);
+                  const showYear = i === 0 || p.endsWith("-01");
+                  return (
+                    <button
+                      key={p}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => toggleMonth(p)}
+                      className={`inline-flex min-h-10 items-center gap-1 rounded-full border px-3.5 text-[14px] font-semibold ${
+                        on ? "border-forest-800 bg-forest-800 text-cream" : "border-line-strong bg-paper text-ink hover:border-forest-800"
+                      }`}
+                    >
+                      {on ? <CheckIcon size={14} /> : null}
+                      {shortMonth(p)}
+                      {showYear ? <span className={on ? "text-cream/80" : "text-muted"}>{p.slice(0, 4)}</span> : null}
+                    </button>
+                  );
+                })}
+              </div>
+              <MonthsSummary months={months} amount={Number(f.amount) || 0} currency={f.currency as Currency} />
+            </fieldset>
             <label className={lbl}>
               Date you paid
               <input type="date" value={f.paidOn} max={today} onChange={(e) => setF({ ...f, paidOn: e.target.value })} className={field} />
@@ -492,5 +522,28 @@ function ReceiptUpload({
         </div>
       )}
     </Card>
+  );
+}
+
+/** "3 months: January, February and March 2027 · ₦5,000 a month", with a gentle warning below the minimum. */
+function MonthsSummary({ months, amount, currency }: { months: string[]; amount: number; currency: Currency }) {
+  if (!months.length) return <p className="m-0 mt-2 text-[14px] font-medium text-danger">Choose at least one month.</p>;
+  const each = amount > 0 ? splitAmount(amount, months.length, currency === "NGN")[0] : 0;
+  const min = currency === "NGN" ? MIN_MONTHLY.ngn : currency === "GBP" ? MIN_MONTHLY.gbp : currency === "USD" ? MIN_MONTHLY.usd : 0;
+  const sym = CURRENCY_SYMBOL[currency];
+  const fmt = (v: number) => `${sym}${v.toLocaleString("en-GB", { maximumFractionDigits: currency === "NGN" ? 0 : 2 })}`;
+  return (
+    <p className="m-0 mt-2 text-[14px] text-body">
+      <strong className="font-semibold text-ink">
+        {months.length} month{months.length === 1 ? "" : "s"}:
+      </strong>{" "}
+      {periodsLabel(months)}
+      {months.length > 1 && each > 0 ? ` · ${fmt(each)} a month` : ""}
+      {min > 0 && each > 0 && each < min ? (
+        <span className="block text-[13.5px] font-medium text-gold-ink">
+          That is less than the {fmt(min)} monthly minimum for each month. You can still send it; the Treasurer will check it.
+        </span>
+      ) : null}
+    </p>
   );
 }
